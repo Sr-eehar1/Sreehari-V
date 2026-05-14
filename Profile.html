@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alex Murphy – Profile Card</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --pink:   #FF3CAC;
+    --cyan:   #36CFFF;
+    --yellow: #FFD93D;
+    --dark:   #0d0d0d;
+    --card-bg: #111;
+    --text:   #f0f0f0;
+    --muted:  #888;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--dark);
+    font-family: 'DM Sans', sans-serif;
+    overflow: hidden;
+  }
+
+  /* Noise overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0.4;
+  }
+
+  /* Ambient glow blobs */
+  .blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.18;
+    pointer-events: none;
+  }
+  .blob-1 { width: 400px; height: 400px; background: var(--pink); top: -100px; left: -100px; animation: drift 12s ease-in-out infinite alternate; }
+  .blob-2 { width: 300px; height: 300px; background: var(--cyan); bottom: -80px; right: -80px; animation: drift 10s ease-in-out infinite alternate-reverse; }
+  .blob-3 { width: 200px; height: 200px; background: var(--yellow); top: 50%; left: 50%; animation: drift 8s ease-in-out infinite alternate; }
+  @keyframes drift { to { transform: translate(30px, 20px) scale(1.05); } }
+
+  /* Card */
+  .card {
+    position: relative;
+    width: 380px;
+    background: var(--card-bg);
+    border: 1px solid #222;
+    border-radius: 20px;
+    overflow: hidden;
+    animation: slideUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(40px) scale(0.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Gradient stripe top */
+  .card-stripe {
+    height: 5px;
+    background: linear-gradient(90deg, var(--pink), var(--cyan), var(--yellow));
+  }
+
+  /* Main section */
+  .card-body {
+    padding: 32px 32px 28px;
+  }
+
+  /* Avatar */
+  .avatar-wrap {
+    position: relative;
+    width: 84px;
+    height: 84px;
+    margin-bottom: 24px;
+  }
+  .avatar {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    background: #222;
+  }
+
+  /* Placeholder avatar SVG ring */
+  .avatar-placeholder {
+    width: 84px; height: 84px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+    border: 2px solid #333;
+    display: flex; align-items: center; justify-content: center;
+    color: #555; font-size: 32px;
+  }
+
+  .avatar-badge {
+    position: absolute;
+    bottom: 2px; right: 2px;
+    width: 22px; height: 22px;
+    background: var(--pink);
+    border-radius: 50%;
+    border: 2px solid var(--card-bg);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .avatar-badge svg { width: 11px; height: 11px; fill: white; }
+
+  /* Name */
+  .name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    letter-spacing: 1px;
+    line-height: 1;
+    color: var(--text);
+    margin-bottom: 6px;
+    animation: slideUp 0.7s 0.1s cubic-bezier(0.22,1,0.36,1) both;
+  }
+
+  /* Tags */
+  .tags {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 20px;
+    animation: slideUp 0.7s 0.2s cubic-bezier(0.22,1,0.36,1) both;
+  }
+  .tag {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 99px;
+    border: 1px solid;
+  }
+  .tag-pink   { color: var(--pink);   border-color: var(--pink);   background: rgba(255,60,172,0.08); }
+  .tag-cyan   { color: var(--cyan);   border-color: var(--cyan);   background: rgba(54,207,255,0.08); }
+  .tag-yellow { color: var(--yellow); border-color: var(--yellow); background: rgba(255,217,61,0.08); }
+
+  /* Bio */
+  .bio {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--muted);
+    margin-bottom: 28px;
+    animation: slideUp 0.7s 0.25s cubic-bezier(0.22,1,0.36,1) both;
+  }
+  .bio span { color: var(--text); font-weight: 500; }
+
+  /* Stats row */
+  .stats {
+    display: flex; gap: 0;
+    border: 1px solid #222;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 28px;
+    animation: slideUp 0.7s 0.3s cubic-bezier(0.22,1,0.36,1) both;
+  }
+  .stat {
+    flex: 1; padding: 14px 0; text-align: center;
+    border-right: 1px solid #222;
+    transition: background 0.2s;
+  }
+  .stat:last-child { border-right: none; }
+  .stat:hover { background: #181818; }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    color: var(--text);
+    letter-spacing: 1px;
+  }
+  .stat-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--muted);
+  }
+
+  /* CTA buttons */
+  .btns {
+    display: flex; gap: 10px;
+    animation: slideUp 0.7s 0.35s cubic-bezier(0.22,1,0.36,1) both;
+  }
+  .btn {
+    flex: 1; padding: 13px 0;
+    border-radius: 10px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 500;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    transition: transform 0.15s, filter 0.15s;
+  }
+  .btn:hover  { transform: translateY(-2px); filter: brightness(1.1); }
+  .btn:active { transform: scale(0.97); }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--pink), #c840b0);
+    color: #fff;
+  }
+  .btn-secondary {
+    background: #1e1e1e;
+    color: var(--text);
+    border: 1px solid #2e2e2e;
+  }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #2a2a2a, transparent);
+    margin: 0 24px;
+  }
+
+  /* Social footer */
+  .card-footer {
+    padding: 20px 32px;
+    display: flex; justify-content: space-between; align-items: center;
+    animation: slideUp 0.7s 0.4s cubic-bezier(0.22,1,0.36,1) both;
+  }
+  .social-links {
+    display: flex; gap: 16px;
+  }
+  .social-links a {
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s, transform 0.2s;
+    display: flex;
+  }
+  .social-links a:hover { color: var(--pink); transform: translateY(-2px); }
+  .social-links svg { width: 18px; height: 18px; }
+
+  .available-pill {
+    font-size: 11px;
+    color: #3ddc84;
+    border: 1px solid rgba(61,220,132,0.3);
+    background: rgba(61,220,132,0.08);
+    padding: 4px 10px;
+    border-radius: 99px;
+    display: flex; align-items: center; gap: 5px;
+    letter-spacing: 0.05em;
+  }
+  .available-pill::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: #3ddc84;
+    border-radius: 50%;
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.3} }
+</style>
+</head>
+<body>
+
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+<div class="blob blob-3"></div>
+
+<div class="card">
+  <div class="card-stripe"></div>
+
+  <div class="card-body">
+
+    <div class="avatar-wrap">
+      <img class="avatar" src="https://i.postimg.cc/KvbDk2Cx/download-(10).png" alt="Sreehari V">
+      <div class="avatar-badge">
+        <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      </div>
+    </div>
+
+    <div class="name">Sreehari V</div>
+
+    <div class="tags">
+      <span class="tag tag-pink">Video Editor</span>
+      <span class="tag tag-cyan">Thumbnail Designer</span>
+      <span class="tag tag-yellow">Content Creator</span>
+    </div>
+
+    <p class="bio">
+      I turn <span>raw footage into stories</span> and ideas into
+      <span>click-worthy thumbnails</span>. Helping creators grow faster
+      with visuals that actually convert.
+    </p>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-num">100+</div>
+        <div class="stat-label">Projects</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">15+</div>
+        <div class="stat-label">Clients</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">2yr</div>
+        <div class="stat-label">Exp.</div>
+      </div>
+    </div>
+
+    <div class="btns">
+      <button class="btn btn-primary">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        Hire Me
+      </button>
+      <button class="btn btn-secondary">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Message
+      </button>
+    </div>
+
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="card-footer">
+    <div class="social-links">
+      <!-- Instagram -->
+      <a href="https://www.instagram.com/ig.capture_cut/" title="Instagram">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+        </svg>
+      </a>
+      <!-- YouTube -->
+      <a href="https://www.youtube.com/@CaptureMakevideos" title="YouTube">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 0 0 1.46 6.42 29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58 2.78 2.78 0 0 0 1.95 1.96C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02"/>
+        </svg>
+      </a>
+      <!-- Discord -->
+      <a href="https://discord.com/channels/1214941914332266576" title="Discord">
+        <svg viewBox="0 0 24 24" fill="currentColor" stroke="none">
+          <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+        </svg>
+      </a>
+      <!-- X/Twitter -->
+      <a href="https://x.com/CaptureMakevideos" title="X">
+        <svg viewBox="0 0 24 24" fill="currentColor" stroke="none">
+          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.736-8.845L2.25 2.25h6.865l4.258 5.63zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+        </svg>
+      </a>
+      <!-- LinkedIn -->
+      <a href="https://www.linkedin.com/in/sreehariv1/" title="LinkedIn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/>
+        </svg>
+      </a>
+    </div>
+    <div class="available-pill">Available</div>
+  </div>
+</div>
+
+</body>
+</html>
